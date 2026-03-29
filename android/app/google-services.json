@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "125121087804",
+    "project_id": "lingua-arab",
+    "storage_bucket": "lingua-arab.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:125121087804:android:9c490c58e38babb0053639",
+        "android_client_info": {
+          "package_name": "com.linguaarab.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "125121087804-36675meo4vk9ipi23ih3bsed0a2d3mab.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.linguaarab.app",
+            "certificate_hash": "cc7b5168db4203e9763b7fb7dd3af140d9ceedf2"
+          }
+        },
+        {
+          "client_id": "125121087804-o9clk0s48q5rpg2qjs7c2ilumc9786kl.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBaijpff9_vmU0YPYg3phYfCAn43UMZy0o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "125121087804-o9clk0s48q5rpg2qjs7c2ilumc9786kl.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "125121087804-a7rclkovh9d6lc9ho4rfpk7g7gedcleh.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.linguaarab.linguaArab"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
