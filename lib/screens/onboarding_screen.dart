@@ -1,67 +1,39 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../l10n/app_localizations.dart';
 import '../widgets/falcon_mascot.dart';
-import "main_screen.dart";
+import 'main_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
-
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  final PageController _pageController = PageController();
-  int _currentPage = 0;
+  final PageController _pc = PageController();
+  int _cur = 0;
 
-  final _pages = const [
-    _OnboardingPage(
-      falconMood: 'happy',
-      falconMessage: 'مرحباً! أنا صقر، مرشدك لتعلّم الإنجليزية!',
-      title: 'تعلّم الإنجليزية',
-      subtitle: 'من الكلمات إلى المحادثات، خطوة بخطوة مع صقر!',
-      bgEmoji: '🌟',
-    ),
-    _OnboardingPage(
-      falconMood: 'cheering',
-      falconMessage: 'كل درس مغامرة جديدة! يلا!',
-      title: 'مسار تعليمي ممتع',
-      subtitle: 'اتبع المسار، أكمل الدروس، واجتز الاختبارات لفتح مستويات جديدة!',
-      bgEmoji: '🎯',
-    ),
-    _OnboardingPage(
-      falconMood: 'cheering',
-      falconMessage: 'اجمع النقاط واختبر نفسك! 💪',
-      title: 'اختبارات وتحديات',
-      subtitle:
-          'اختبر مهاراتك في نهاية كل مستوى واحصل على الكأس الذهبية!',
-      bgEmoji: '🏆',
-    ),
-  ];
-
-  void _nextPage() {
-    if (_currentPage < _pages.length - 1) {
-      _pageController.nextPage(
+  void _next() {
+    if (_cur < 2)
+      _pc.nextPage(
         duration: const Duration(milliseconds: 400),
         curve: Curves.easeInOut,
       );
-    } else {
-      _finishOnboarding();
-    }
+    else
+      _finish();
   }
 
-  Future<void> _finishOnboarding() async {
+  Future<void> _finish() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('hasOnboarded', true);
-
     if (!mounted) return;
     Navigator.pushReplacement(
       context,
       PageRouteBuilder(
         pageBuilder: (_, __, ___) => const MainScreen(),
-        transitionsBuilder: (_, animation, __, child) {
-          return FadeTransition(opacity: animation, child: child);
-        },
+        transitionsBuilder: (_, a, __, child) =>
+            FadeTransition(opacity: a, child: child),
         transitionDuration: const Duration(milliseconds: 500),
       ),
     );
@@ -69,27 +41,50 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   void dispose() {
-    _pageController.dispose();
+    _pc.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final pages = [
+      _P(
+        mood: 'happy',
+        msg: t.onboard1Falcon,
+        title: t.onboard1Title,
+        sub: t.onboard1Sub,
+        emoji: '🌟',
+      ),
+      _P(
+        mood: 'cheering',
+        msg: t.onboard2Falcon,
+        title: t.onboard2Title,
+        sub: t.onboard2Sub,
+        emoji: '🎯',
+      ),
+      _P(
+        mood: 'cheering',
+        msg: t.onboard3Falcon,
+        title: t.onboard3Title,
+        sub: t.onboard3Sub,
+        emoji: '🏆',
+      ),
+    ];
 
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
-            // Skip button
             Align(
               alignment: Alignment.topLeft,
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: TextButton(
-                  onPressed: _finishOnboarding,
+                  onPressed: _finish,
                   child: Text(
-                    'تخطي',
+                    t.skip,
                     style: TextStyle(
                       fontFamily: 'Cairo',
                       fontSize: 15,
@@ -100,40 +95,28 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
               ),
             ),
-
-            // Page view
             Expanded(
               child: PageView.builder(
-                controller: _pageController,
-                itemCount: _pages.length,
-                onPageChanged: (index) =>
-                    setState(() => _currentPage = index),
-                itemBuilder: (context, index) {
-                  final page = _pages[index];
+                controller: _pc,
+                itemCount: pages.length,
+                onPageChanged: (i) => setState(() => _cur = i),
+                itemBuilder: (_, i) {
+                  final p = pages[i];
                   return Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 32),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        // Background emoji
-                        Text(
-                          page.bgEmoji,
-                          style: const TextStyle(fontSize: 48),
-                        ),
+                        Text(p.emoji, style: const TextStyle(fontSize: 48)),
                         const SizedBox(height: 24),
-
-                        // Falcon
                         FalconMascot(
                           size: 110,
-                          mood: page.falconMood,
-                          speechText: page.falconMessage,
+                          mood: p.mood,
+                          speechText: p.msg,
                         ),
-
                         const SizedBox(height: 32),
-
-                        // Title
                         Text(
-                          page.title,
+                          p.title,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontFamily: 'Cairo',
@@ -145,10 +128,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                         ),
                         const SizedBox(height: 12),
-
-                        // Subtitle
                         Text(
-                          page.subtitle,
+                          p.sub,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontFamily: 'Cairo',
@@ -164,40 +145,35 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 },
               ),
             ),
-
-            // Dots + Button
             Padding(
               padding: const EdgeInsets.all(32),
               child: Column(
                 children: [
-                  // Page dots
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(_pages.length, (index) {
-                      return AnimatedContainer(
+                    children: List.generate(
+                      3,
+                      (i) => AnimatedContainer(
                         duration: const Duration(milliseconds: 300),
                         margin: const EdgeInsets.symmetric(horizontal: 4),
-                        width: _currentPage == index ? 24 : 8,
+                        width: _cur == i ? 24 : 8,
                         height: 8,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(4),
-                          color: _currentPage == index
+                          color: _cur == i
                               ? (isDark
-                                  ? const Color(0xFF66BB6A)
-                                  : const Color(0xFF1B5E20))
+                                    ? const Color(0xFF66BB6A)
+                                    : const Color(0xFF1B5E20))
                               : Colors.grey.shade300,
                         ),
-                      );
-                    }),
+                      ),
+                    ),
                   ),
-
                   const SizedBox(height: 24),
-
-                  // Next / Start button
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: _nextPage,
+                      onPressed: _next,
                       style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
@@ -205,9 +181,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
                       ),
                       child: Text(
-                        _currentPage == _pages.length - 1
-                            ? 'يلا نبدأ! 🚀'
-                            : 'التالي',
+                        _cur == 2 ? t.letsStart : t.next,
                         style: const TextStyle(
                           fontFamily: 'Cairo',
                           fontSize: 17,
@@ -226,18 +200,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 }
 
-class _OnboardingPage {
-  final String falconMood;
-  final String falconMessage;
-  final String title;
-  final String subtitle;
-  final String bgEmoji;
-
-  const _OnboardingPage({
-    required this.falconMood,
-    required this.falconMessage,
+class _P {
+  final String mood, msg, title, sub, emoji;
+  const _P({
+    required this.mood,
+    required this.msg,
     required this.title,
-    required this.subtitle,
-    required this.bgEmoji,
+    required this.sub,
+    required this.emoji,
   });
 }

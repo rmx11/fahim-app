@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>669643390895-koq8vqtq6jmi0o095kqva0o21gee33ld.apps.googleusercontent.com</string>
+	<string>669643390895-1eqi4mclfev81eh4ff7l2tccigsqogn8.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.669643390895-koq8vqtq6jmi0o095kqva0o21gee33ld</string>
+	<string>com.googleusercontent.apps.669643390895-1eqi4mclfev81eh4ff7l2tccigsqogn8</string>
 	<key>API_KEY</key>
 	<string>AIzaSyA2l5ZjoyPWlTqWgmiatNhKJGhKOwDxvtU</string>
 	<key>GCM_SENDER_ID</key>
@@ -13,7 +13,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.linguaarab.app</string>
+	<string>com.talkbee.app</string>
 	<key>PROJECT_ID</key>
 	<string>fahimapp-fd67e</string>
 	<key>STORAGE_BUCKET</key>
@@ -29,6 +29,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:669643390895:ios:24b7fcac17135090b2395a</string>
+	<string>1:669643390895:ios:dfd99f458180bc01b2395a</string>
 </dict>
 </plist>

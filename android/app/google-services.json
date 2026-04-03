@@ -1,20 +1,20 @@
 {
   "project_info": {
-    "project_number": "125121087804",
-    "project_id": "lingua-arab",
-    "storage_bucket": "lingua-arab.firebasestorage.app"
+    "project_number": "669643390895",
+    "project_id": "fahimapp-fd67e",
+    "storage_bucket": "fahimapp-fd67e.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:125121087804:android:9c490c58e38babb0053639",
+        "mobilesdk_app_id": "1:669643390895:android:19818cf6071b7e9bb2395a",
         "android_client_info": {
           "package_name": "com.linguaarab.app"
         }
       },
       "oauth_client": [
         {
-          "client_id": "125121087804-36675meo4vk9ipi23ih3bsed0a2d3mab.apps.googleusercontent.com",
+          "client_id": "669643390895-jbisjbom6ut1kpf5i7lh1hu902ajlcc9.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.linguaarab.app",
@@ -22,27 +22,27 @@
           }
         },
         {
-          "client_id": "125121087804-o9clk0s48q5rpg2qjs7c2ilumc9786kl.apps.googleusercontent.com",
+          "client_id": "669643390895-3od0p0f0rd5ogrnrc69ndl1q5il9abet.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyBaijpff9_vmU0YPYg3phYfCAn43UMZy0o"
+          "current_key": "AIzaSyAQcrx7kqJwu6u6Nn_ywreSIpk60mq1aI8"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "125121087804-o9clk0s48q5rpg2qjs7c2ilumc9786kl.apps.googleusercontent.com",
+              "client_id": "669643390895-3od0p0f0rd5ogrnrc69ndl1q5il9abet.apps.googleusercontent.com",
               "client_type": 3
             },
             {
-              "client_id": "125121087804-a7rclkovh9d6lc9ho4rfpk7g7gedcleh.apps.googleusercontent.com",
+              "client_id": "669643390895-1eqi4mclfev81eh4ff7l2tccigsqogn8.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.linguaarab.linguaArab"
+                "bundle_id": "com.talkbee.app"
               }
             }
           ]

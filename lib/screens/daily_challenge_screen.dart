@@ -1,26 +1,19 @@
-// ============================================================
-// Fahim App — Daily Challenge Screen (10 أسئلة من الـ 450)
-// Location: lib/screens/daily_challenge_screen.dart
-// يسحب الأسئلة من LessonContent (A1 + A2 + B1)
-// ============================================================
-
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'dart:math';
+import '../l10n/app_localizations.dart';
 import '../data/lesson_data.dart';
 import '../services/game_service.dart';
 import 'exam_result_screen.dart';
 
 class DailyChallengeScreen extends StatefulWidget {
   const DailyChallengeScreen({super.key});
-
   @override
   State<DailyChallengeScreen> createState() => _DailyChallengeScreenState();
 }
 
 class _DailyChallengeScreenState extends State<DailyChallengeScreen>
     with TickerProviderStateMixin {
-  // ── ألوان المشروع ──
   static const _bg = Color(0xFF080E1A);
   static const _card = Color(0xFF111827);
   static const _border = Color(0xFF1F2937);
@@ -36,10 +29,8 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
   int? _selectedOption;
   bool _answered = false;
   bool _started = false;
-
-  int _timeLeft = 480; // 8 دقائق
+  int _timeLeft = 480;
   Timer? _timer;
-
   late AnimationController _slideController;
   late Animation<Offset> _slideAnimation;
 
@@ -51,36 +42,24 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
       vsync: this,
       duration: const Duration(milliseconds: 400),
     );
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(1, 0),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _slideController,
-      curve: Curves.easeOutCubic,
-    ));
+    _slideAnimation = Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero)
+        .animate(
+          CurvedAnimation(parent: _slideController, curve: Curves.easeOutCubic),
+        );
   }
 
-  /// يسحب 10 أسئلة من الـ 450 (كل الدروس) باستخدام التاريخ كـ seed
   void _generateDailyQuestions() {
-    final allQuestions = <LessonContent>[];
-
-    // يجمع كل الأسئلة من الدروس 1-30
+    final allQ = <LessonContent>[];
     for (int i = 1; i <= 30; i++) {
       final content = LessonData.contentForLesson('$i');
-      // نأخذ فقط الأسئلة اللي عندها options (مو typeAnswer)
       for (final q in content) {
-        if (q.options.isNotEmpty && q.type != 'typeAnswer') {
-          allQuestions.add(q);
-        }
+        if (q.options.isNotEmpty && q.type != 'typeAnswer') allQ.add(q);
       }
     }
-
-    // استخدم التاريخ كـ seed عشان الأسئلة ثابتة لنفس اليوم
     final today = DateTime.now();
     final seed = today.year * 10000 + today.month * 100 + today.day;
-    final random = Random(seed);
-    allQuestions.shuffle(random);
-    _questions = allQuestions.take(10).toList();
+    allQ.shuffle(Random(seed));
+    _questions = allQ.take(10).toList();
   }
 
   void _startChallenge() {
@@ -101,9 +80,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
     setState(() {
       _selectedOption = index;
       _answered = true;
-      if (index == _questions[_currentIndex].correctIndex) {
-        _score++;
-      }
+      if (index == _questions[_currentIndex].correctIndex) _score++;
     });
   }
 
@@ -123,13 +100,11 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
 
   void _finishExam() {
     _timer?.cancel();
-    // أضف XP
     GameService().addXP(_score * 10);
-
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
         builder: (_) => ExamResultScreen(
-          title: 'تحدي اليوم',
+          title: AppLocalizations.of(context)!.dailyChallenge,
           score: _score,
           total: _questions.length,
           timeSpent: 480 - _timeLeft,
@@ -152,7 +127,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
   @override
   Widget build(BuildContext context) {
     if (!_started) return _buildStartScreen();
-
+    final t = AppLocalizations.of(context)!;
     final q = _questions[_currentIndex];
 
     return Scaffold(
@@ -168,15 +143,20 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.timer_outlined, size: 20,
-                color: _timeLeft < 60 ? _red : _orange),
+            Icon(
+              Icons.timer_outlined,
+              size: 20,
+              color: _timeLeft < 60 ? _red : _orange,
+            ),
             const SizedBox(width: 6),
-            Text(_fmt(_timeLeft),
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: _timeLeft < 60 ? _red : Colors.white,
-                )),
+            Text(
+              _fmt(_timeLeft),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: _timeLeft < 60 ? _red : Colors.white,
+              ),
+            ),
           ],
         ),
       ),
@@ -187,7 +167,6 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
           child: Column(
             children: [
               const SizedBox(height: 8),
-              // Progress bar
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: LinearProgressIndicator(
@@ -199,20 +178,22 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
               ),
               const SizedBox(height: 8),
               Text(
-                'السؤال ${_currentIndex + 1} من ${_questions.length}',
+                t.questionOf(
+                  (_currentIndex + 1).toString(),
+                  _questions.length.toString(),
+                ),
                 style: TextStyle(
-                    fontSize: 13, color: Colors.white.withValues(alpha: 0.35)),
+                  fontSize: 13,
+                  color: Colors.white.withValues(alpha: 0.35),
+                ),
               ),
               const SizedBox(height: 20),
-
-              // Question + Options
               Expanded(
                 child: SlideTransition(
                   position: _slideAnimation,
                   child: SingleChildScrollView(
                     child: Column(
                       children: [
-                        // Question box
                         Container(
                           width: double.infinity,
                           padding: const EdgeInsets.all(24),
@@ -233,16 +214,12 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
                           ),
                         ),
                         const SizedBox(height: 20),
-
-                        // Options
                         ...List.generate(q.options.length, (i) {
                           final isCorrect = i == q.correctIndex;
                           final isSelected = _selectedOption == i;
-
                           Color bg = _card;
                           Color bdr = _border;
                           Color txt = Colors.white;
-
                           if (_answered) {
                             if (isCorrect) {
                               bg = _green.withValues(alpha: 0.15);
@@ -256,7 +233,6 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
                           } else if (isSelected) {
                             bdr = _orange;
                           }
-
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 12),
                             child: InkWell(
@@ -265,7 +241,9 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 300),
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 20, vertical: 16),
+                                  horizontal: 20,
+                                  vertical: 16,
+                                ),
                                 decoration: BoxDecoration(
                                   color: bg,
                                   borderRadius: BorderRadius.circular(16),
@@ -274,25 +252,33 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
                                 child: Row(
                                   children: [
                                     Expanded(
-                                      child: Text(q.options[i],
-                                          style: TextStyle(
-                                              fontSize: 15, color: txt),
-                                          textDirection: TextDirection.ltr),
+                                      child: Text(
+                                        q.options[i],
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          color: txt,
+                                        ),
+                                        textDirection: TextDirection.ltr,
+                                      ),
                                     ),
                                     if (_answered && isCorrect)
-                                      const Icon(Icons.check_circle,
-                                          color: _green, size: 22),
+                                      const Icon(
+                                        Icons.check_circle,
+                                        color: _green,
+                                        size: 22,
+                                      ),
                                     if (_answered && isSelected && !isCorrect)
-                                      const Icon(Icons.cancel,
-                                          color: _red, size: 22),
+                                      const Icon(
+                                        Icons.cancel,
+                                        color: _red,
+                                        size: 22,
+                                      ),
                                   ],
                                 ),
                               ),
                             ),
                           );
                         }),
-
-                        // Explanation
                         if (_answered && q.explanation != null) ...[
                           const SizedBox(height: 8),
                           Container(
@@ -302,22 +288,30 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
                               color: _blue.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                  color: _blue.withValues(alpha: 0.2)),
+                                color: _blue.withValues(alpha: 0.2),
+                              ),
                             ),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Icon(Icons.lightbulb_outline,
-                                    color: _yellow, size: 20),
+                                const Icon(
+                                  Icons.lightbulb_outline,
+                                  color: _yellow,
+                                  size: 20,
+                                ),
                                 const SizedBox(width: 10),
                                 Expanded(
-                                  child: Text(q.explanation!,
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        color: Colors.white.withValues(alpha: 0.7),
-                                        height: 1.5,
+                                  child: Text(
+                                    q.explanation!,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: Colors.white.withValues(
+                                        alpha: 0.7,
                                       ),
-                                      textDirection: TextDirection.ltr),
+                                      height: 1.5,
+                                    ),
+                                    textDirection: TextDirection.ltr,
+                                  ),
                                 ),
                               ],
                             ),
@@ -329,8 +323,6 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
                   ),
                 ),
               ),
-
-              // Next button
               if (_answered)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 24),
@@ -347,12 +339,13 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
                       ),
                       child: Text(
                         _currentIndex < _questions.length - 1
-                            ? 'السؤال التالي'
-                            : 'إنهاء الاختبار',
+                            ? t.nextQuestion
+                            : t.finishExam,
                         style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ),
@@ -365,6 +358,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
   }
 
   Widget _buildStartScreen() {
+    final t = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: _bg,
       appBar: AppBar(
@@ -386,26 +380,33 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
                 Container(
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                        colors: [_orange, _yellow]),
+                    gradient: const LinearGradient(colors: [_orange, _yellow]),
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                          color: _orange.withValues(alpha: 0.4), blurRadius: 30),
+                        color: _orange.withValues(alpha: 0.4),
+                        blurRadius: 30,
+                      ),
                     ],
                   ),
-                  child: const Icon(Icons.local_fire_department_rounded,
-                      color: Colors.white, size: 56),
+                  child: const Icon(
+                    Icons.local_fire_department_rounded,
+                    color: Colors.white,
+                    size: 56,
+                  ),
                 ),
                 const SizedBox(height: 32),
-                const Text('تحدي اليوم',
-                    style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white)),
+                Text(
+                  t.dailyChallenge,
+                  style: const TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
                 const SizedBox(height: 12),
                 Text(
-                  '10 أسئلة • 8 دقائق\nاختبر معلوماتك وحقق أعلى نتيجة!',
+                  t.dailyChallengeDesc,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 15,
@@ -422,13 +423,17 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
                     style: ElevatedButton.styleFrom(
                       backgroundColor: _orange,
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18)),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
                     ),
-                    child: const Text('ابدأ التحدي 🔥',
-                        style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white)),
+                    child: Text(
+                      t.startChallenge,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -440,28 +445,41 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
   }
 
   void _showExitDialog() {
+    final t = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (ctx) => Directionality(
         textDirection: TextDirection.rtl,
         child: AlertDialog(
           backgroundColor: _card,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: const Text('الخروج من الاختبار؟',
-              style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
-          content: Text('سيتم فقدان تقدمك الحالي.',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.6))),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: Text(
+            t.exitExam,
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+            ),
+          ),
+          content: Text(
+            t.loseProgress,
+            style: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('متابعة', style: TextStyle(color: _orange)),
+              child: Text(
+                t.continueBtn,
+                style: const TextStyle(color: _orange),
+              ),
             ),
             TextButton(
               onPressed: () {
                 Navigator.of(ctx).pop();
                 Navigator.of(context).pop();
               },
-              child: const Text('خروج', style: TextStyle(color: _red)),
+              child: Text(t.leave, style: const TextStyle(color: _red)),
             ),
           ],
         ),

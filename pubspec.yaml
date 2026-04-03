@@ -1,7 +1,7 @@
-name: lingua_arab
+name: talkbee
 description: "Fahim - Learn English"
 publish_to: 'none'
-version: 2.1.1
+version: 5.1.1
 environment:
   sdk: ^3.9.2
 dependencies:
@@ -23,6 +23,8 @@ dependencies:
   audioplayers: ^6.6.0
   image_picker: ^1.2.1
   firebase_storage: ^13.2.0
+  livekit_client: ^2.6.4
+  firebase_crashlytics: ^5.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -30,21 +32,16 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.4
   flutter_native_splash: ^2.4.7
 flutter:
+  generate: true
   uses-material-design: true
   assets:
     - assets/audio/
     - assets/audio_a2/
     - assets/audio_b1/
     - assets/images/
-    # أضف هذي لما تسجل الملفات الصوتية:
-    # - assets/audio_alcpt/
-    # - assets/audio_ielts/
 flutter_launcher_icons:
   android: true
   ios: true
   image_path: "assets/images/app_icon.jpg"
 flutter_native_splash:
   color: "#194266"
-  image: "assets/images/app_icon.jpg"
-  android: true
-  ios: true
